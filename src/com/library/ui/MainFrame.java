@@ -106,13 +106,13 @@ public class MainFrame extends JFrame {
         searchPanel.add(searchButton);
         searchPanel.add(clearButton);
 
-        JPanel bottom = new JPanel(new GridLayout(2, 1));
-        bottom.add(buttons);
-        bottom.add(searchPanel);
+        JPanel topPanel = new JPanel(new BorderLayout());
+        topPanel.add(form, BorderLayout.NORTH);
+        topPanel.add(searchPanel, BorderLayout.SOUTH);
 
-        add(form, BorderLayout.NORTH);
+        add(topPanel, BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
-        add(bottom, BorderLayout.SOUTH);
+        add(buttons, BorderLayout.SOUTH);
 
         addButton.addActionListener(e -> addBook());
         editButton.addActionListener(e -> editItem());
@@ -125,7 +125,6 @@ public class MainFrame extends JFrame {
             refreshTable();
         });
 
-        // fill form when clicking a row, show details on double-click
         table.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -138,3 +137,168 @@ public class MainFrame extends JFrame {
                 }
             }
         });
+
+        library.add(new Book(library.getNextId(), "One Piece", 1997, "Eiichiro Oda", "Fiction"));
+        library.add(new Book(library.getNextId(), "Dragon Ball", 1984, "Akira Toriyama", "History"));
+        library.add(new Book(library.getNextId(), "Naruto", 1999, "Masashi Kishimoto", "Science"));
+        library.add(new Magazine(library.getNextId(), "Guinness World Record", 2020, 5));
+        refreshTable();
+    }
+
+    private void refreshTable() {
+        showItems(library.getAll());
+    }
+
+    private void showItems(ArrayList<LibraryItem> items) {
+        model.setRowCount(0);
+        for (LibraryItem item : items) {
+            String author = "-";
+            String genre = "Magazine";
+            if (item instanceof Book) {
+                Book b = (Book) item;
+                author = b.getAuthor();
+                genre = b.getGenre();
+            }
+            model.addRow(new Object[]{
+                    item.getId(), item.getTitle(), author,
+                    item.getYear(), genre, item.getStatus()
+            });
+        }
+    }
+
+    private LibraryItem getSelectedItem() {
+        int row = table.getSelectedRow();
+        if (row == -1) {
+            showError("Please select a row first.");
+            return null;
+        }
+        int id = (int) model.getValueAt(row, 0);
+        return library.findById(id);
+    }
+
+    private void fillForm(LibraryItem item) {
+        titleField.setText(item.getTitle());
+        yearField.setText(String.valueOf(item.getYear()));
+        authorField.setText("");
+        genreBox.setSelectedIndex(0);
+        if (item instanceof Book) {
+            Book b = (Book) item;
+            authorField.setText(b.getAuthor());
+            genreBox.setSelectedItem(b.getGenre());
+        }
+    }
+
+    private int checkInput(boolean needsAuthor) {
+        if (titleField.getText().trim().isEmpty()) {
+            showError("Title cannot be empty.");
+            return -1;
+        }
+        if (needsAuthor && authorField.getText().trim().isEmpty()) {
+            showError("Author cannot be empty.");
+            return -1;
+        }
+        try {
+            int year = Integer.parseInt(yearField.getText().trim());
+            int currentYear = Year.now().getValue();
+            if (year < 1450 || year > currentYear) {
+                showError("Year must be from 1450 to " + currentYear + ".");
+                return -1;
+            }
+            return year;
+        } catch (NumberFormatException ex) {
+            showError("Year must be a whole number.");
+            return -1;
+        }
+    }
+
+    private void addBook() {
+        int year = checkInput(true);
+        if (year == -1) {
+            return;
+        }
+        String title = titleField.getText().trim();
+        String author = authorField.getText().trim();
+        String genre = (String) genreBox.getSelectedItem();
+
+        library.add(new Book(library.getNextId(), title, year, author, genre));
+        refreshTable();
+        clearForm();
+    }
+
+    private void editItem() {
+        LibraryItem item = getSelectedItem();
+        if (item == null) {
+            return;
+        }
+        int year = checkInput(item instanceof Book);
+        if (year == -1) {
+            return;
+        }
+        String title = titleField.getText().trim();
+        String author = authorField.getText().trim();
+        String genre = (String) genreBox.getSelectedItem();
+
+        library.update(item, title, year, author, genre);
+        refreshTable();
+        clearForm();
+    }
+
+    private void deleteItem() {
+        LibraryItem item = getSelectedItem();
+        if (item == null) {
+            return;
+        }
+        int answer = JOptionPane.showConfirmDialog(this, "Delete \"" + item.getTitle() + "\"?",
+                "Confirm", JOptionPane.YES_NO_OPTION);
+        if (answer == JOptionPane.YES_OPTION) {
+            library.remove(item);
+            refreshTable();
+            clearForm();
+        }
+    }
+
+    private void borrowItem() {
+        LibraryItem item = getSelectedItem();
+        if (item == null) {
+            return;
+        }
+        if (item.isBorrowed()) {
+            showError("This item is already borrowed.");
+            return;
+        }
+        String name = JOptionPane.showInputDialog(this, "Borrower's name:");
+        if (name == null) {
+            return;
+        }
+        if (name.trim().isEmpty()) {
+            showError("Borrower name cannot be empty.");
+            return;
+        }
+        item.borrow(name.trim());
+        refreshTable();
+    }
+
+    private void returnItem() {
+        LibraryItem item = getSelectedItem();
+        if (item == null) {
+            return;
+        }
+        if (!item.isBorrowed()) {
+            showError("This item is not borrowed.");
+            return;
+        }
+        item.returnItem();
+        refreshTable();
+    }
+
+    private void clearForm() {
+        titleField.setText("");
+        authorField.setText("");
+        yearField.setText("");
+        genreBox.setSelectedIndex(0);
+    }
+
+    private void showError(String message) {
+        JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
+    }
+}
