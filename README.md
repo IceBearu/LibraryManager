@@ -26,7 +26,7 @@ Library Manager is a desktop application built with Java Swing that helps a user
 5. The Library Manager window will open, centered on the screen.
    
 # Screenshoot
-<img width="1155" height="743" alt="d771537b-4884-4ea8-b12c-cf634ea6bc01" src="https://github.com/user-attachments/assets/b167add6-7815-41a7-bf31-82947a983028" />
+<img width="861" height="556" alt="image" src="https://github.com/user-attachments/assets/550656b4-0c6d-460b-a753-98a85c4d94d0" />
 
 # Class Diagram
 <img width="1163" height="1110" alt="image" src="https://github.com/user-attachments/assets/4b519b11-26f6-41cb-a0e4-839cb9a1ad40" />
