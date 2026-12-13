@@ -73,7 +73,6 @@ public class MainFrame extends JFrame {
         setLayout(new BorderLayout());
         ((JComponent) getContentPane()).setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        // top input form
         JPanel form = new JPanel(new GridLayout(4, 2, 5, 5));
         form.add(new JLabel("Title:"));
         form.add(titleField);
@@ -84,7 +83,6 @@ public class MainFrame extends JFrame {
         form.add(new JLabel("Genre:"));
         form.add(genreBox);
 
-        // action buttons
         JPanel buttons = new JPanel(new FlowLayout());
         JButton addButton = new JButton("Add");
         JButton editButton = new JButton("Edit");
@@ -97,7 +95,6 @@ public class MainFrame extends JFrame {
         buttons.add(borrowButton);
         buttons.add(returnButton);
 
-        // search bar
         JPanel searchPanel = new JPanel(new FlowLayout());
         JButton searchButton = new JButton("Search");
         JButton clearButton = new JButton("Clear");
@@ -125,7 +122,6 @@ public class MainFrame extends JFrame {
             refreshTable();
         });
 
-        // fill form when clicking a row, show details on double-click
         table.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
